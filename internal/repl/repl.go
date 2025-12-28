@@ -5,14 +5,19 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/lmilojevicc/pokedex/internal/commands"
+	"github.com/lmilojevicc/pokedex/internal/pokeapi"
 )
 
 func Run() {
 	availableComamnds := commands.GetCommands()
 	scanner := bufio.NewScanner(os.Stdin)
-	configuration := commands.Config{DisplayedFirst: false}
+	configuration := commands.Config{
+		DisplayedFirst: false,
+		Cache:          *pokeapi.NewCache(30 * time.Second),
+	}
 
 	for {
 		fmt.Print("Pokedex > ")

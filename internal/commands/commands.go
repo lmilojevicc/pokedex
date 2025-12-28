@@ -1,9 +1,12 @@
 package commands
 
+import "github.com/lmilojevicc/pokedex/internal/pokeapi"
+
 type Config struct {
 	Next           *string
 	Previous       *string
 	DisplayedFirst bool
+	Cache          pokeapi.Cache
 }
 
 type cliCommand struct {

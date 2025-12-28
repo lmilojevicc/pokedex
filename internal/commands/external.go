@@ -10,16 +10,24 @@ import (
 )
 
 func processMap(url string, conf *Config) error {
-	res, err := http.Get(url)
-	if err != nil {
-		return fmt.Errorf("error fetching resource: %s", err)
+	entry, ok := conf.Cache.Get(url)
+	var body []byte
+	if ok {
+		body = entry.Val
+	} else {
+		res, err := http.Get(url)
+		if err != nil {
+			return fmt.Errorf("error fetching resource: %s", err)
+		}
+
+		defer res.Body.Close()
+		body, err = io.ReadAll(res.Body)
+		if err != nil {
+			return fmt.Errorf("error processing request body: %s", err)
+		}
 	}
 
-	defer res.Body.Close()
-	body, err := io.ReadAll(res.Body)
-	if err != nil {
-		return fmt.Errorf("error processing request body: %s", err)
-	}
+	conf.Cache.Add(url, body)
 
 	var locationArea pokeapi.LocationArea
 	if err := json.Unmarshal(body, &locationArea); err != nil {
@@ -55,7 +63,6 @@ func commandMap(conf *Config) error {
 func commandMapB(conf *Config) error {
 	url := pokeapi.BASE_LOCATION_AREA_URL
 
-	fmt.Printf("%v\n", conf)
 	if conf.Previous != nil {
 		url = *conf.Previous
 	} else if conf.Previous == nil && conf.DisplayedFirst {
