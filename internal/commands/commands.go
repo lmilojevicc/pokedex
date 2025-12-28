@@ -1,9 +1,15 @@
 package commands
 
+type Config struct {
+	Next           *string
+	Previous       *string
+	DisplayedFirst bool
+}
+
 type cliCommand struct {
 	Name        string
 	Description string
-	Callback    func() error
+	Callback    func(*Config) error
 }
 
 func GetCommands() map[string]cliCommand {
@@ -17,6 +23,16 @@ func GetCommands() map[string]cliCommand {
 			Name:        "help",
 			Description: "Displays a help message",
 			Callback:    commandHelp,
+		},
+		"map": {
+			Name:        "map",
+			Description: "Displays the names of next 20 location areas in the Pokemon world",
+			Callback:    commandMap,
+		},
+		"mapb": {
+			Name:        "mapb",
+			Description: "Displays the names of previous 20 location areas in the Pokemon world",
+			Callback:    commandMapB,
 		},
 	}
 }

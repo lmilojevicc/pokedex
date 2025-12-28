@@ -12,6 +12,7 @@ import (
 func Run() {
 	availableComamnds := commands.GetCommands()
 	scanner := bufio.NewScanner(os.Stdin)
+	configuration := commands.Config{DisplayedFirst: false}
 
 	for {
 		fmt.Print("Pokedex > ")
@@ -29,7 +30,7 @@ func Run() {
 		cmd := cleaned[0]
 
 		if builtin, ok := availableComamnds[cmd]; ok {
-			builtin.Callback()
+			builtin.Callback(&configuration)
 			continue
 		}
 
