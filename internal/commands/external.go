@@ -21,6 +21,10 @@ func processMap(url string, conf *Config) error {
 		}
 
 		defer res.Body.Close()
+		if res.StatusCode != http.StatusOK {
+			return fmt.Errorf("API returned status %d for %s", res.StatusCode, url)
+		}
+
 		body, err = io.ReadAll(res.Body)
 		if err != nil {
 			return fmt.Errorf("error processing request body: %s", err)
@@ -96,6 +100,11 @@ func commandExplore(conf *Config, args []string) error {
 			}
 
 			defer res.Body.Close()
+
+			if res.StatusCode != http.StatusOK {
+				return fmt.Errorf("API returned status %d for %s", res.StatusCode, url)
+			}
+
 			body, err = io.ReadAll(res.Body)
 			if err != nil {
 				return fmt.Errorf("error processing request body: %s", err)

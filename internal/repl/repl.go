@@ -19,6 +19,7 @@ func Run() {
 		Cache:          *pokeapi.NewCache(30 * time.Second),
 	}
 
+	fmt.Println("Welcome to Pokedex! Type 'help' to find out about available commands")
 	for {
 		fmt.Print("Pokedex > ")
 
