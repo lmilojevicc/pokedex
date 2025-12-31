@@ -25,13 +25,13 @@ func processMap(url string, conf *Config) error {
 		if err != nil {
 			return fmt.Errorf("error processing request body: %s", err)
 		}
+
+		conf.Cache.Add(url, body)
 	}
 
-	conf.Cache.Add(url, body)
-
-	var locationArea pokeapi.LocationArea
+	var locationArea pokeapi.LocationAreaRes
 	if err := json.Unmarshal(body, &locationArea); err != nil {
-		return fmt.Errorf("error unmarshalling: %s", err)
+		return fmt.Errorf("error unmarshalling location area data: %w", err)
 	}
 
 	conf.Next = locationArea.Next
@@ -44,28 +44,23 @@ func processMap(url string, conf *Config) error {
 	return nil
 }
 
-func commandMap(conf *Config) error {
-	url := pokeapi.BASE_LOCATION_AREA_URL
+func commandMap(conf *Config, args []string) error {
+	url := pokeapi.BaseURL + pokeapi.BaseLocationPath
 	conf.DisplayedFirst = true
 
 	if conf.Next != nil {
 		url = *conf.Next
 	}
 
-	err := processMap(url, conf)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return processMap(url, conf)
 }
 
-func commandMapB(conf *Config) error {
-	url := pokeapi.BASE_LOCATION_AREA_URL
+func commandMapB(conf *Config, args []string) error {
+	url := pokeapi.BaseURL + pokeapi.BaseLocationPath
 
 	if conf.Previous != nil {
 		url = *conf.Previous
-	} else if conf.Previous == nil && conf.DisplayedFirst {
+	} else if conf.DisplayedFirst {
 		conf.DisplayedFirst = false
 	} else {
 		fmt.Println("you are on the first page")
@@ -77,5 +72,51 @@ func commandMapB(conf *Config) error {
 		return err
 	}
 
+	return nil
+}
+
+func commandExplore(conf *Config, args []string) error {
+	if len(args) <= 0 {
+		return fmt.Errorf("'explore' must be called with at least 1 arg")
+	}
+
+	for _, arg := range args {
+		fmt.Printf("Exploring %s...\n", arg)
+
+		url := pokeapi.BaseURL + pokeapi.BaseLocationPath + "/" + arg
+
+		entry, ok := conf.Cache.Get(url)
+		var body []byte
+		if ok {
+			body = entry.Val
+		} else {
+			res, err := http.Get(url)
+			if err != nil {
+				return fmt.Errorf("error fetching resource: %s", err)
+			}
+
+			defer res.Body.Close()
+			body, err = io.ReadAll(res.Body)
+			if err != nil {
+				return fmt.Errorf("error processing request body: %s", err)
+			}
+
+			conf.Cache.Add(url, body)
+		}
+
+		var encounters pokeapi.LocationAreaNameRes
+		if err := json.Unmarshal(body, &encounters); err != nil {
+			return fmt.Errorf("error unmarshalling: %s", err)
+		}
+
+		if len(encounters.PokemonEncounters) <= 0 {
+			fmt.Printf("No Pokemons found in %s\n", arg)
+		} else {
+			fmt.Println("Found Pokemons:")
+			for _, encounter := range encounters.PokemonEncounters {
+				fmt.Printf("- %s\n", encounter.Pokemon.Name)
+			}
+		}
+	}
 	return nil
 }

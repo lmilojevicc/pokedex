@@ -12,7 +12,7 @@ import (
 )
 
 func Run() {
-	availableComamnds := commands.GetCommands()
+	availableCommands := commands.GetCommands()
 	scanner := bufio.NewScanner(os.Stdin)
 	configuration := commands.Config{
 		DisplayedFirst: false,
@@ -33,9 +33,13 @@ func Run() {
 		}
 
 		cmd := cleaned[0]
+		args := cleaned[1:]
 
-		if builtin, ok := availableComamnds[cmd]; ok {
-			builtin.Callback(&configuration)
+		if builtin, ok := availableCommands[cmd]; ok {
+			err := builtin.Callback(&configuration, args)
+			if err != nil {
+				fmt.Println(err)
+			}
 			continue
 		}
 

@@ -5,13 +5,13 @@ import (
 	"os"
 )
 
-func commandExit(conf *Config) error {
+func commandExit(conf *Config, args []string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func commandHelp(conf *Config) error {
+func commandHelp(conf *Config, args []string) error {
 	fmt.Println()
 	fmt.Println("Welcome to the Pokedex!")
 	fmt.Println("Usage:")
