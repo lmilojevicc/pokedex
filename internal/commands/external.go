@@ -9,6 +9,10 @@ import (
 	"github.com/lmilojevicc/pokedex/internal/pokeapi"
 )
 
+func commandCatch(conf *Config, args []string) error {
+	return nil
+}
+
 func processMap(url string, conf *Config) error {
 	entry, ok := conf.Cache.Get(url)
 	var body []byte
