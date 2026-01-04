@@ -11,6 +11,34 @@ import (
 	"github.com/lmilojevicc/pokedex/internal/pokeapi"
 )
 
+func printPokemonInfo(pokemon models.Pokemon) {
+	fmt.Printf("Name: %s\n", pokemon.Name)
+	fmt.Printf("Base Experience: %d\n", pokemon.BaseExperience)
+	fmt.Printf("Weight: %d\n", pokemon.Weight)
+	fmt.Printf("Height: %d\n", pokemon.Height)
+	fmt.Println("Types:")
+	for _, t := range pokemon.Types {
+		fmt.Printf("- Type: %s\n", t.Name)
+		fmt.Printf("  More information on %s type at: %s\n", t.Name, t.URL)
+	}
+	fmt.Println("Stats:")
+	for _, s := range pokemon.Stats {
+		fmt.Printf("- %s: %d\n", s.Stat.Name, s.BaseStat)
+		fmt.Printf("  More information on %s stat at: %s\n", s.Stat.Name, s.Stat.URL)
+	}
+}
+
+func commandInspect(conf *Config, args []string) error {
+	for _, arg := range args {
+		pokemon, err := conf.UserPokemonRepository.GetPokemon(arg)
+		if err != nil {
+			return fmt.Errorf("you have not caught %s", arg)
+		}
+		printPokemonInfo(pokemon)
+	}
+	return nil
+}
+
 func isCaught(baseExp int) bool {
 	const scalingFactor = 60.0
 
@@ -71,9 +99,6 @@ func commandCatch(conf *Config, args []string) error {
 		}
 		fmt.Printf("Caught %s!\n", pokemonResponse.Name)
 	}
-
-	pokemons, _ := conf.UserPokemonRepository.GetAllPokemons()
-	fmt.Printf("Your pokedex %v\n", pokemons)
 
 	return nil
 }
