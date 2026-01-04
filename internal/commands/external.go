@@ -4,12 +4,77 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/rand"
 	"net/http"
 
+	"github.com/lmilojevicc/pokedex/internal/models"
 	"github.com/lmilojevicc/pokedex/internal/pokeapi"
 )
 
+func isCaught(baseExp int) bool {
+	const scalingFactor = 60.0
+
+	if baseExp <= 0 {
+		return true
+	}
+
+	chance := scalingFactor / float64(baseExp)
+
+	if chance > 1.0 {
+		chance = 1.0
+	}
+
+	return rand.Float64() < chance
+}
+
 func commandCatch(conf *Config, args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("must provide at least one pokemon name when trying to catch pokemon")
+	}
+
+	for _, arg := range args {
+		url := pokeapi.BaseURL + pokeapi.PokemonPath + "/" + arg
+		entry, ok := conf.Cache.Get(url)
+		var pokemonResponse pokeapi.PokemonRes
+		if ok {
+			if err := json.Unmarshal(entry.Val, &pokemonResponse); err != nil {
+				return fmt.Errorf("error unmarshalling cache: %w", err)
+			}
+		} else {
+			res, err := http.Get(url)
+			if err != nil {
+				return fmt.Errorf("error fetching resource: %w", err)
+			}
+
+			defer res.Body.Close()
+
+			if res.StatusCode != http.StatusOK {
+				return fmt.Errorf("API returned status %d for %s", res.StatusCode, url)
+			}
+
+			if err = json.NewDecoder(res.Body).Decode(&pokemonResponse); err != nil {
+				return fmt.Errorf("error decoding request body: %w", err)
+			}
+		}
+
+		fmt.Printf("Throwing a Pokeball at %s...\n", pokemonResponse.Name)
+
+		caught := isCaught(pokemonResponse.BaseExperience)
+		if !caught {
+			return fmt.Errorf("%s escaped", pokemonResponse.Name)
+		}
+
+		pokemon := models.FromResponseToPokemon(pokemonResponse)
+		err := conf.UserPokemonRepository.AddPokemon(pokemon)
+		if err != nil {
+			return fmt.Errorf("error adding %s to pokedex: %v", pokemon.Name, err)
+		}
+		fmt.Printf("Caught %s!\n", pokemonResponse.Name)
+	}
+
+	pokemons, _ := conf.UserPokemonRepository.GetAllPokemons()
+	fmt.Printf("Your pokedex %v\n", pokemons)
+
 	return nil
 }
 
@@ -21,7 +86,7 @@ func processMap(url string, conf *Config) error {
 	} else {
 		res, err := http.Get(url)
 		if err != nil {
-			return fmt.Errorf("error fetching resource: %s", err)
+			return fmt.Errorf("error fetching resource: %w", err)
 		}
 
 		defer res.Body.Close()
@@ -31,7 +96,7 @@ func processMap(url string, conf *Config) error {
 
 		body, err = io.ReadAll(res.Body)
 		if err != nil {
-			return fmt.Errorf("error processing request body: %s", err)
+			return fmt.Errorf("error processing request body: %w", err)
 		}
 
 		conf.Cache.Add(url, body)
@@ -53,7 +118,7 @@ func processMap(url string, conf *Config) error {
 }
 
 func commandMap(conf *Config, args []string) error {
-	url := pokeapi.BaseURL + pokeapi.BaseLocationPath
+	url := pokeapi.BaseURL + pokeapi.LocationAreaPath
 	conf.DisplayedFirst = true
 
 	if conf.Next != nil {
@@ -64,7 +129,7 @@ func commandMap(conf *Config, args []string) error {
 }
 
 func commandMapB(conf *Config, args []string) error {
-	url := pokeapi.BaseURL + pokeapi.BaseLocationPath
+	url := pokeapi.BaseURL + pokeapi.LocationAreaPath
 
 	if conf.Previous != nil {
 		url = *conf.Previous
@@ -91,7 +156,7 @@ func commandExplore(conf *Config, args []string) error {
 	for _, arg := range args {
 		fmt.Printf("Exploring %s...\n", arg)
 
-		url := pokeapi.BaseURL + pokeapi.BaseLocationPath + "/" + arg
+		url := pokeapi.BaseURL + pokeapi.LocationAreaPath + "/" + arg
 
 		entry, ok := conf.Cache.Get(url)
 		var body []byte

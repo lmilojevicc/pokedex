@@ -2,7 +2,8 @@ package pokeapi
 
 const (
 	BaseURL          = "https://pokeapi.co/api/v2"
-	BaseLocationPath = "/location-area"
+	LocationAreaPath = "/location-area"
+	PokemonPath      = "/pokemon"
 )
 
 type LocationAreaRes struct {

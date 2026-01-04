@@ -1,12 +1,16 @@
 package commands
 
-import "github.com/lmilojevicc/pokedex/internal/pokeapi"
+import (
+	"github.com/lmilojevicc/pokedex/internal/pokeapi"
+	"github.com/lmilojevicc/pokedex/internal/repository"
+)
 
 type Config struct {
-	Next           *string
-	Previous       *string
-	DisplayedFirst bool
-	Cache          pokeapi.Cache
+	Next                  *string
+	Previous              *string
+	DisplayedFirst        bool
+	Cache                 pokeapi.Cache
+	UserPokemonRepository repository.PokemonReopsitory
 }
 
 type cliCommand struct {

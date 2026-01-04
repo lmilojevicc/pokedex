@@ -9,14 +9,16 @@ import (
 
 	"github.com/lmilojevicc/pokedex/internal/commands"
 	"github.com/lmilojevicc/pokedex/internal/pokeapi"
+	"github.com/lmilojevicc/pokedex/internal/repository"
 )
 
 func Run() {
 	availableCommands := commands.GetCommands()
 	scanner := bufio.NewScanner(os.Stdin)
 	configuration := commands.Config{
-		DisplayedFirst: false,
-		Cache:          *pokeapi.NewCache(30 * time.Second),
+		UserPokemonRepository: repository.NewInMemoryPokemonRepository(),
+		DisplayedFirst:        false,
+		Cache:                 *pokeapi.NewCache(30 * time.Second),
 	}
 
 	fmt.Println("Welcome to Pokedex! Type 'help' to find out about available commands")
