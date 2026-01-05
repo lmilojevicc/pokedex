@@ -11,6 +11,20 @@ import (
 	"github.com/lmilojevicc/pokedex/internal/pokeapi"
 )
 
+func commandPokedex(conf *Config, args []string) error {
+	pokemons, _ := conf.UserPokemonRepository.GetAllPokemons()
+	if len(pokemons) <= 0 {
+		return fmt.Errorf("you don't have any pokemons")
+	}
+
+	fmt.Println("Your Pokedex:")
+	for _, pokemon := range pokemons {
+		fmt.Printf("- %s\n", pokemon.Name)
+	}
+
+	return nil
+}
+
 func printPokemonInfo(pokemon models.Pokemon) {
 	fmt.Printf("Name: %s\n", pokemon.Name)
 	fmt.Printf("Base Experience: %d\n", pokemon.BaseExperience)
